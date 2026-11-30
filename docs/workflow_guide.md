@@ -1,8 +1,8 @@
 # ORCA DFT Computational Workflow & Scientific Analysis Guide
 
-> For `Co` / `Mn` transition-metal complexes and phytochemical–metal chelates (Journal Publication Standard).
+> For `Co` / `Mn` transition-metal complexes and phytochemical–metal chelates.
 
-ORCA is one of the most widely cited DFT packages in inorganic and coordination chemistry journals (ACS, RSC, Wiley, Elsevier) and is free for academic publication.
+ORCA is one of the most widely cited DFT packages in inorganic and coordination chemistry.
 
 ---
 
@@ -45,7 +45,7 @@ Depending on your study's focus, extract or run:
 
 ---
 
-## Part 2: How to Validate & Analyze Results for a Journal
+## Part 2: Validate & Analyze Results
 
 ### 1. Technical Quality Checks (Never skip these)
 Before interpreting any numbers, verify in every `.out` file:
@@ -65,7 +65,7 @@ Before interpreting any numbers, verify in every `.out` file:
 - **Benchmark against experiment (if available):** Compare `M–N` / `M–O` bond lengths against X-ray crystal structures (or similar CSD complexes), and compare TD-DFT $\lambda_{\max}$ or IR bands against experimental spectra.
 - **Spin & bonding analysis:** Use spin populations on `Co`/`Mn` vs. the ligand to show whether the complex is high-spin/low-spin and whether the ligand is innocent or redox-active.
 
-### 3. What Reviewers Expect in Methods & Supporting Information (SI)
+### 3. Methods & Supporting Information (SI)
 - **Methods section:** Cite **ORCA 6.0.1**, the exact functional + dispersion (`B3LYP-D3BJ`), basis sets (`def2-SVP` for opt/freq, `def2-TZVP` for SP), `RIJCOSX`, solvation model (`CPCM`), and grid/convergence settings.
 - **Supporting Information (SI):** Table of total electronic energies ($E$), thermal/Gibbs corrections ($G_{\text{corr}}$), number of imaginary frequencies (`0`), $\langle S^2 \rangle$ values, and full Cartesian coordinates (`.xyz`) for every optimized structure.
 
