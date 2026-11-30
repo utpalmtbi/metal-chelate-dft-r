@@ -1,0 +1,28 @@
+# Output & working directories
+prepped/
+prepped*/
+dft_results/
+dft_results*/
+*_xtb_tmp/
+
+# ORCA / xTB scratch & large output files
+*.gbw
+*.tmp
+*.tmp.*
+*.densities
+*.engrad
+*.hess
+*.opt
+*.trj
+*.xyz
+*.log
+*.out
+*.err
+*.inp
+
+# R & OS files
+.Rhistory
+.RData
+.Rproj.user/
+.DS_Store
+Thumbs.db
