@@ -1,8 +1,8 @@
 # ORCA DFT Pipeline in R (Transition-Metal & Small-Molecule Workflow)
 
-An R-based automation pipeline for preparing 3D molecular structures, validating coordination geometries, and running publication-grade **ORCA 6** DFT calculations (spin-state screening, geometry optimization + frequency, triple-zeta single-point energies, electronic reactivity descriptors, and TD-DFT UV-Vis spectra).
+An R-based automation pipeline for preparing 3D molecular structures, validating coordination geometries, and running ORCA 6 DFT calculations (spin-state screening, geometry optimization + frequency, triple-zeta single-point energies, electronic reactivity descriptors, and TD-DFT UV-Vis spectra).
 
-Designed for **3d transition-metal complexes** (e.g., `Co`, `Mn` phytochemical–metal chelates) as well as general organic/small-molecule systems.
+Designed for 3d transition-metal complexes (e.g., `Co`, `Mn` phytochemical–metal chelates) as well as general organic/small-molecule systems.
 
 ---
 
