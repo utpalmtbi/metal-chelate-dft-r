@@ -31,7 +31,7 @@ Designed for 3d transition-metal complexes (e.g., `Co`, `Mn` phytochemical–met
 - **ORCA 6.x** (`orca` on `PATH`, with matching OpenMPI)
 - **xTB** *(optional)*: for fast GFN2-xTB 3D pre-optimization in Step 1
 
-Example Conda environment setup (WSL / Linux):
+Example Conda environment setup (Linux):
 ```bash
 conda create -n dft_env -c conda-forge python=3.11 openbabel openmpi=4.1.6 xtb -y
 conda activate dft_env
