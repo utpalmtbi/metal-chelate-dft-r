@@ -112,7 +112,7 @@ write_orca_inp <- function(inp_path, route_line, nprocs, maxcore, charge, mult,
     sprintf("%%maxcore %d", maxcore)
   )
   if (!is.null(extra_blocks)) lines <- c(lines, extra_blocks)
-  if (length(xyz_file_or_coords) == 1 && file.exists(xyz_file_or_coords)) {
+  if (length(xyz_file_or_coords) == 1 && grepl("\\.xyz$", xyz_file_or_coords, ignore.case = TRUE)) {
     lines <- c(lines, sprintf("* xyzfile %d %d %s", charge, mult, xyz_file_or_coords))
   } else {
     lines <- c(lines, sprintf("* xyz %d %d", charge, mult), xyz_file_or_coords, "*")
@@ -275,7 +275,7 @@ for (xyz_path in xyz_files) {
     )
 
     # Step 4 & 5a: Single-Point + Electronic Properties (Triple-Zeta)
-    opt_xyz_out <- normalizePath(file.path(dir_opt, "job.xyz"), mustWork = FALSE)
+    opt_xyz_out <- file.path(normalizePath(dir_opt), "job.xyz")
     route_sp    <- build_route(c("SP", sp_basis, "RIJCOSX", "def2/J", "TightSCF", "Hirshfeld", "PrintMOs"))
     write_orca_inp(
       file.path(dir_sp, "job.inp"), route_sp, nprocs, maxcore, charge, mult,
