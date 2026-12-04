@@ -26,6 +26,7 @@ maxcore   <- as.integer(get_arg("--maxcore", "2000"))
 run_tddft <- !has_flag("--no-tddft")
 nroots    <- as.integer(get_arg("--nroots", "20"))
 dry_run   <- has_flag("--dry-run")
+resume    <- has_flag("--resume")
 
 if (!dir.exists(input_dir)) stop("Input directory does not exist: ", input_dir)
 dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
@@ -268,22 +269,29 @@ for (xyz_path in xyz_files) {
     if (run_tddft) dir.create(dir_td, recursive = TRUE, showWarnings = FALSE)
 
     # Step 3: Opt + Freq (Double-Zeta)
-    route_opt <- build_route(c("Opt", "Freq", opt_basis, "RIJCOSX", "def2/J", "TightSCF"))
-    write_orca_inp(
-      file.path(dir_opt, "job.inp"), route_opt, nprocs, maxcore, charge, mult,
-      normalizePath(xyz_path)
-    )
+    res_opt_prev <- if (resume) parse_orca_out(file.path(dir_opt, "job.out")) else list(terminated = FALSE)
+    if (!(resume && res_opt_prev$terminated && file.exists(file.path(dir_opt, "job.xyz")))) {
+      route_opt <- build_route(c("Opt", "Freq", opt_basis, "RIJCOSX", "def2/J", "TightSCF"))
+      write_orca_inp(
+        file.path(dir_opt, "job.inp"), route_opt, nprocs, maxcore, charge, mult,
+        normalizePath(xyz_path)
+      )
+    }
 
     # Step 4 & 5a: Single-Point + Electronic Properties (Triple-Zeta)
     opt_xyz_out <- file.path(normalizePath(dir_opt), "job.xyz")
-    route_sp    <- build_route(c("SP", sp_basis, "RIJCOSX", "def2/J", "TightSCF", "Hirshfeld", "PrintMOs"))
-    write_orca_inp(
-      file.path(dir_sp, "job.inp"), route_sp, nprocs, maxcore, charge, mult,
-      opt_xyz_out
-    )
+    res_sp_prev <- if (resume) parse_orca_out(file.path(dir_sp, "job.out")) else list(terminated = FALSE)
+    if (!(resume && res_sp_prev$terminated)) {
+      route_sp <- build_route(c("SP", sp_basis, "RIJCOSX", "def2/J", "TightSCF", "Hirshfeld", "PrintMOs"))
+      write_orca_inp(
+        file.path(dir_sp, "job.inp"), route_sp, nprocs, maxcore, charge, mult,
+        opt_xyz_out
+      )
+    }
 
     # Step 5b: TD-DFT UV-Vis (Triple-Zeta)
-    if (run_tddft) {
+    res_td_prev <- if (resume && run_tddft) parse_orca_out(file.path(dir_td, "job.out")) else list(terminated = FALSE)
+    if (run_tddft && !(resume && res_td_prev$terminated)) {
       route_td <- build_route(c("SP", sp_basis, "RIJCOSX", "def2/J", "TightSCF"))
       td_block <- c("%tddft", sprintf("  nroots %d", nroots), "  tda true", "end")
       write_orca_inp(
@@ -298,24 +306,39 @@ for (xyz_path in xyz_files) {
     }
 
     # Execute Step 3
-    cat(sprintf("  [%s] Running Step 3 (Opt + Freq)...\n", tag))
-    run_orca_job(dir_opt)
-    res_opt <- parse_orca_out(file.path(dir_opt, "job.out"))
+    if (resume && res_opt_prev$terminated && file.exists(file.path(dir_opt, "job.xyz"))) {
+      cat(sprintf("  [%s] Step 3 (Opt + Freq) already completed; skipping (--resume).\n", tag))
+      res_opt <- res_opt_prev
+    } else {
+      cat(sprintf("  [%s] Running Step 3 (Opt + Freq)...\n", tag))
+      run_orca_job(dir_opt)
+      res_opt <- parse_orca_out(file.path(dir_opt, "job.out"))
+    }
 
     res_sp <- list(terminated = FALSE, e_final = NA_real_, s2 = NA_real_, homo_ev = NA_real_, lumo_ev = NA_real_)
     res_td <- list(terminated = FALSE, lambda_max = NA_real_, f_max = NA_real_)
 
     if (res_opt$terminated && file.exists(file.path(dir_opt, "job.xyz"))) {
       # Execute Step 4 + 5a
-      cat(sprintf("  [%s] Running Step 4 (Triple-Zeta SP + Properties)...\n", tag))
-      run_orca_job(dir_sp)
-      res_sp <- parse_orca_out(file.path(dir_sp, "job.out"))
+      if (resume && res_sp_prev$terminated) {
+        cat(sprintf("  [%s] Step 4 (SP + Props) already completed; skipping (--resume).\n", tag))
+        res_sp <- res_sp_prev
+      } else {
+        cat(sprintf("  [%s] Running Step 4 (Triple-Zeta SP + Properties)...\n", tag))
+        run_orca_job(dir_sp)
+        res_sp <- parse_orca_out(file.path(dir_sp, "job.out"))
+      }
 
       # Execute Step 5b
       if (run_tddft) {
-        cat(sprintf("  [%s] Running Step 5 (TD-DFT UV-Vis)...\n", tag))
-        run_orca_job(dir_td)
-        res_td <- parse_orca_out(file.path(dir_td, "job.out"))
+        if (resume && res_td_prev$terminated) {
+          cat(sprintf("  [%s] Step 5 (TD-DFT) already completed; skipping (--resume).\n", tag))
+          res_td <- res_td_prev
+        } else {
+          cat(sprintf("  [%s] Running Step 5 (TD-DFT UV-Vis)...\n", tag))
+          run_orca_job(dir_td)
+          res_td <- parse_orca_out(file.path(dir_td, "job.out"))
+        }
       }
     } else {
       cat(sprintf("  [WARNING] %s Opt+Freq did not terminate normally; skipping SP/TD-DFT.\n", tag))
