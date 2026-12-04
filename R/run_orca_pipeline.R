@@ -220,7 +220,10 @@ parse_orca_out <- function(out_path) {
     lambdas <- numeric(0); fosc <- numeric(0)
     for (ln in t_block) {
       toks <- strsplit(trimws(ln), "\\s+")[[1]]
-      if (length(toks) >= 4 && suppressWarnings(!is.na(as.numeric(toks[3])))) {
+      if (length(toks) >= 7 && toks[2] == "->" && suppressWarnings(!is.na(as.numeric(toks[6])))) {
+        lambdas <- c(lambdas, as.numeric(toks[6]))
+        fosc    <- c(fosc,    as.numeric(toks[7]))
+      } else if (length(toks) >= 4 && suppressWarnings(!is.na(as.numeric(toks[3])))) {
         lambdas <- c(lambdas, as.numeric(toks[3]))
         fosc    <- c(fosc,    as.numeric(toks[4]))
       }

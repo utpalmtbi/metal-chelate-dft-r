@@ -3,6 +3,7 @@ prepped/
 prepped*/
 dft_results/
 dft_results*/
+output_view_folder/
 *_xtb_tmp/
 
 # ORCA / xTB scratch & large output files

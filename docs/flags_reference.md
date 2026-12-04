@@ -52,4 +52,5 @@ Remove `--dry-run` when ready to execute ORCA.
 | `--maxcore=<int>` | `2000` | Memory per core in MB (`8 × 2000 MB = 16 GB` total). Increase to `3000`–`4000` for larger molecules (`> 80` atoms) or `def2-TZVPP` jobs. |
 | `--no-tddft` | *Off* | Skips Step 5 TD-DFT UV-Vis calculations. Use this if your paper does not report UV-Vis spectra and you want faster runs. |
 | `--nroots=<int>` | `20` | Number of excited states in TD-DFT. Keep `20` for small complexes; increase to `30`–`50` if you need deep-UV bands (`< 220 nm`). |
+| `--resume` | *Off* | Skips any step (`01_opt_freq`, `02_sp_props`, `03_tddft`) whose `job.out` already terminated normally, and re-runs only pending/failed steps. |
 | `--dry-run` | *Off* | Generates all folders and `.inp` files without running ORCA. Always use this first on new molecules to verify settings before running. |
